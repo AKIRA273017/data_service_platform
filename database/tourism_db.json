@@ -1,0 +1,79 @@
+[
+    {
+        "market": "South Korea",
+        "city": "南韓/大阪",
+        "spot": "道頓堀與心齋橋",
+        "location": "大阪市中央區",
+        "ai_triggers": [
+            "person",
+            "bicycle",
+            "umbrella",
+            "backpack",
+            "boat"
+        ],
+        "itinerary": "早上：黑門市場 -> 下午：心齋橋商店街 -> 晚上：道頓堀與跑跑人合照。",
+        "live_visitors": "2,262,470",
+        "growth_rate": "+11.2%"
+    },
+    {
+        "market": "Taiwan",
+        "city": "臺灣/東京",
+        "spot": "淺草寺雷門與澀谷十字路口",
+        "location": "東京都台東區與澀谷區",
+        "ai_triggers": [
+            "person",
+            "bus",
+            "traffic light",
+            "car",
+            "truck"
+        ],
+        "itinerary": "早上：淺草寺雷門 -> 下午：晴空塔 -> 晚上：澀谷十字路口體驗居酒屋。",
+        "live_visitors": "1,388,171",
+        "growth_rate": "+11.2%"
+    },
+    {
+        "market": "China",
+        "city": "中國/京都",
+        "spot": "伏見稻荷大社千本鳥居",
+        "location": "京都市伏見區",
+        "ai_triggers": [
+            "person",
+            "handbag",
+            "chair",
+            "bench"
+        ],
+        "itinerary": "早上：千本鳥居 -> 中午：祇園花見小路 -> 下午：金閣寺 -> 晚上：鴨川河畔。",
+        "live_visitors": "782,030",
+        "growth_rate": "+11.2%"
+    },
+    {
+        "market": "Hong Kong",
+        "city": "香港/沖繩",
+        "spot": "美麗海水族館與國際通",
+        "location": "沖繩縣那霸市",
+        "ai_triggers": [
+            "person",
+            "fish",
+            "surfboard",
+            "boat"
+        ],
+        "itinerary": "早上：首里城 -> 中午：第一牧志公設市場 -> 下午：美麗海水族館。",
+        "live_visitors": "433,988",
+        "growth_rate": "+11.2%"
+    },
+    {
+        "market": "United States",
+        "city": "美國/北海道",
+        "spot": "札幌大通公園與小樽運河",
+        "location": "北海道札幌市",
+        "ai_triggers": [
+            "person",
+            "car",
+            "snow",
+            "tree"
+        ],
+        "itinerary": "早上：大通公園 -> 中午：札幌拉麵共和國 -> 下午：小樽運河。",
+        "live_visitors": "427,525",
+        "growth_rate": "+11.2%"
+    }
+]

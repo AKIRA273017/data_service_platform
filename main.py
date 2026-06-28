@@ -1,47 +1,37 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.responses import HTMLResponse
-from api.v1_api import router as api_router
+from fastapi.staticfiles import StaticFiles
+from fastapi.templating import Jinja2Templates
+import multiprocessing
 
-app = FastAPI(title="DataNova - JTA Tourism Data Platform")
+from api.v1_api import router as api_v1_router
+from api.auth import router as auth_router
+from api.chat import router as chat_router
+from api.vision import router as vision_router
 
-# 註冊 API 路由
-app.include_router(api_router)
+app = FastAPI(title="DataNova - 綜合資料服務平台")
+
+app.mount("/static", StaticFiles(directory="app/static"), name="static")
+templates = Jinja2Templates(directory="app/templates")
+
+app.include_router(api_v1_router)
+app.include_router(auth_router)
+app.include_router(chat_router)
+app.include_router(vision_router)
 
 @app.get("/", response_class=HTMLResponse)
-def index():
-    """
-    前端首頁：呈現日本旅遊資料儀表板
-    """
-    return """
-    <!DOCTYPE html>
-    <html>
-    <head>
-        <title>JTA 觀光資料平台</title>
-        <style>
-            body { font-family: Arial, sans-serif; margin: 40px; background: #f4f6f9; }
-            .card { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
-            h1 { color: #2c3e50; }
-        </style>
-    </head>
-    <body>
-        <div class="card">
-            <h1>🇯🇵 日本政府観光庁 (JTA) 開放資料平台</h1>
-            <p>歡迎來到 DataNova Tech 核心資料服務系統。</p>
-            <button onclick="loadData()">立即獲取最新訪日遊客數據 (呼叫 API)</button>
-            <div id="result" style="margin-top: 20px; white-space: pre-wrap; background: #eee; padding: 10px;"></div>
-        </div>
+def login_page(request: Request):
+    """【前台】使用者登入入口"""
+    # 【關鍵修復】顯式宣告 context=，強制破除 Jinja2 的參數位址誤判
+    return templates.TemplateResponse(request=request, name="index.html")
 
-        <script>
-            async function loadData() {
-                const res = await fetch('/api/v1/tourism/inbound');
-                const data = await res.json();
-                document.getElementById('result').innerText = JSON.stringify(data, null, 2);
-            }
-        </script>
-    </body>
-    </html>
-    """
+@app.get("/dashboard", response_class=HTMLResponse)
+def dashboard_page(request: Request):
+    """【後台】核心工作台"""
+    # 【關鍵修復】顯式宣告 context=
+    return templates.TemplateResponse(request=request, name="dashboard.html")
 
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run("main:app", host="127.0.0.1", port=8000, reload=True)
+    multiprocessing.freeze_support()
+    uvicorn.run("main:app", host="127.0.0.1", port=8000, reload=False)

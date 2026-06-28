@@ -1,0 +1,29 @@
+body {
+    background-color: #f4f6f9;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.navbar {
+    background: #1e293b;
+}
+
+.card {
+    border: none;
+    border-radius: 10px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+}
+
+#chat-box {
+    height: 250px;
+    overflow-y: auto;
+    background: #1e1e24;
+    color: #00ff66;
+    font-family: monospace;
+    padding: 15px;
+    border-radius: 5px;
+}
+
+.table-thead {
+    background-color: #1e3c72;
+    color: white;
+}

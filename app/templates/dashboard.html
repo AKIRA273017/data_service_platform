@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <title>DataNova | 核心工作台</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="/static/css/style.css" rel="stylesheet">
+</head>
+<body>
+    <script>
+        if (!localStorage.getItem("token")) {
+            alert("🔒 未授權存取，請先登入！");
+            window.location.href = "/";
+        }
+    </script>
+
+    <nav class="navbar navbar-dark mb-4">
+        <div class="container d-flex justify-content-between">
+            <span class="navbar-brand h1 mb-0">💻 DataNova Tech — 核心工作台</span>
+            <div class="d-flex align-items-center gap-3">
+                <span id="user-display" class="text-light small fw-bold"></span>
+                <button class="btn btn-sm btn-danger" onclick="handleLogout()">登出系統</button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="card p-4">
+                    <h5 class="fw-bold">💬 智能客服支援通道</h5>
+                    <div id="chat-box" class="mb-3 mt-2">建立雙向安全通道中...</div>
+                    <div class="input-group">
+                        <input type="text" id="chat-msg" class="form-control" placeholder="輸入訊息...">
+                        <button class="btn btn-success" id="send-btn" onclick="sendMsg()">發送</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-8">
+                <div class="card p-4 mb-4">
+                    <h5 class="fw-bold">📊 JTA 數據採集與 API 監控</h5>
+                    <div class="d-flex gap-2 mb-2 mt-2">
+                        <button class="btn btn-sm btn-primary" onclick="startCrawling()">⚡ 開始爬取資料 (POST)</button>
+                        <button class="btn btn-sm btn-secondary" onclick="fetchTourismData()">讀取本地庫 (GET)</button>
+                    </div>
+                    <div id="crawler-status" class="small mb-2"></div>
+                    <table class="table table-sm table-hover align-middle mt-2">
+                        <thead class="table-dark">
+                            <tr><th>統計區間</th><th>市場</th><th>人數</th><th>年增率</th></tr>
+                        </thead>
+                        <tbody id="data-table-body">
+                            <tr><td colspan="4" class="text-center text-muted">尚未讀取數據</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="card p-4">
+                    <h5 class="fw-bold">🤖 AI Vision 影像分析服務</h5>
+                    <p class="text-muted small">上傳日本旅遊街景圖，交由後端 <code>YOLOv8</code> 即時偵測物件。</p>
+                    <div class="input-group mb-2">
+                        <input type="file" class="form-control" id="image-input" accept="image/*">
+                        <button class="btn btn-dark" type="button" onclick="uploadAndAnalyze()">🚀 送出 AI 分析</button>
+                    </div>
+                    <div id="ai-loading" class="text-primary fw-bold d-none my-2">🧠 AI 引擎運算中，首次載入模型需耗時數秒...</div>
+                    <div id="ai-result-area" class="d-none mt-2">
+                        <pre id="ai-json" class="bg-dark text-warning p-3 rounded small" style="max-height: 180px; overflow-y: auto;"></pre>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let ws = null;
+        const username = localStorage.getItem("username");
+        document.getElementById("user-display").innerText = `🟢 在線: ${username}`;
+
+        // --- WebSocket 初始化 ---
+        function initWebSocket() {
+            const wsProtocol = window.location.protocol === "https:" ? "wss:" : "ws:";
+            ws = new WebSocket(`${wsProtocol}//${window.location.host}/ws/chat/${username}`);
+            ws.onopen = () => { document.getElementById("chat-box").innerHTML = "=== 智能客服加密連線成功 ===<br>"; };
+            ws.onmessage = (event) => {
+                const box = document.getElementById("chat-box");
+                box.innerHTML += event.data + "<br>";
+                box.scrollTop = box.scrollHeight;
+            };
+            ws.onclose = () => { document.getElementById("chat-box").innerHTML += "<br>❌ 連線已切斷。"; };
+        }
+
+        function sendMsg() {
+            const input = document.getElementById("chat-msg");
+            if (input.value.trim() !== "" && ws) {
+                ws.send(input.value);
+                input.value = "";
+            }
+        }
+
+        // --- 爬蟲同步邏輯 ---
+        async function startCrawling() {
+            const statusDiv = document.getElementById("crawler-status");
+            statusDiv.className = "small text-warning fw-bold";
+            statusDiv.innerText = "⏳ 爬蟲啟動中，正在採集遠端日本觀光廳數據...";
+            try {
+                const res = await fetch("/api/v1/tourism/crawl", { method: "POST" });
+                const data = await res.json();
+                statusDiv.className = "small text-success fw-bold";
+                statusDiv.innerText = `✅ 同步完成！共導入 ${data.count} 筆旅遊數據。`;
+                fetchTourismData();
+            } catch (err) {
+                statusDiv.className = "small text-danger fw-bold";
+                statusDiv.innerText = "❌ 採集失敗: " + err;
+            }
+        }
+
+        // --- 讀取本地庫 ---
+        async function fetchTourismData() {
+            const response = await fetch(`/api/v1/tourism/data`);
+            const json = await response.json();
+            const tbody = document.getElementById("data-table-body");
+            tbody.innerHTML = "";
+            json.result.forEach(item => {
+                tbody.innerHTML += `<tr><td>${item.period}</td><td>${item.market}</td><td class="text-primary fw-bold">${item.visitors.toLocaleString()}</td><td>${item.growth_rate}</td></tr>`;
+            });
+        }
+
+        // --- AI 影像分析 ---
+        async function uploadAndAnalyze() {
+            const fileInput = document.getElementById("image-input");
+            if (fileInput.files.length === 0) { alert("請先選取圖片！"); return; }
+            
+            const formData = new FormData();
+            formData.append("file", fileInput.files[0]);
+
+            document.getElementById("ai-loading").classList.remove("d-none");
+            document.getElementById("ai-result-area").classList.add("d-none");
+
+            try {
+                const res = await fetch("/api/v1/vision/analyze", { method: "POST", body: formData });
+                const data = await res.json();
+                document.getElementById("ai-json").innerText = JSON.stringify(data, null, 2);
+                document.getElementById("ai-result-area").classList.remove("d-none");
+            } catch (err) {
+                alert("AI 推論失敗: " + err);
+            } finally {
+                document.getElementById("ai-loading").classList.add("d-none");
+            }
+        }
+
+        function handleLogout() { localStorage.clear(); window.location.href = "/"; }
+        
+        // 進入頁面自動連線客服
+        initWebSocket();
+    </script>
+</body>
+</html>
